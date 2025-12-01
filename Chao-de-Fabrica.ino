@@ -34,7 +34,9 @@ unsigned long lastBlinkMillis = 0;
 bool blinkState = false;
 
 // MAC do ESP32 de monitoramento (destino)
-uint8_t monitorMAC[6] = { 0x98, 0xA3, 0x16, 0xF5, 0x9F, 0xA0 };
+// MAC do ESP32 monitor (Led-Fabrica). PLACEHOLDER 0xFF: substitua pelos bytes reais.
+// Para obter o MAC do monitor, abra um sketch básico e use Serial.println(WiFi.macAddress());
+uint8_t monitorMAC[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
 //Inicializa o sensor ultrasonico
 Ultrasonic ultrasonic(TRIG_PIN, ECHO_PIN);
@@ -186,6 +188,13 @@ void setup() {
     Serial.println("Peer adicionado (monitor).");
   } else {
     Serial.println("Não foi possível adicionar peer. Verifique o MAC.");
+  }
+
+  // Aviso se MAC ainda estiver placeholder
+  bool macPlaceholder = true;
+  for (int i = 0; i < 6; i++) { if (monitorMAC[i] != 0xFF) { macPlaceholder = false; break; } }
+  if (macPlaceholder) {
+    Serial.println("[AVISO] monitorMAC[] está em placeholder. Substitua pelos bytes reais do ESP32 Led-Fabrica.");
   }
 
   Serial.println("Setup finalizado.");

@@ -9,12 +9,18 @@
 // ------------------------------------------------------------------
 // CONFIGURAÇÃO WI-FI E SERVIDOR (EDITE AQUI)
 // ------------------------------------------------------------------
-const char* STASSID = "GSM GRADIN"; // <--- Coloque seu Wi-Fi
-const char* STAPSK = "maju300319"; // <--- Coloque sua Senha
+// ------------------------------------------------------------------
+// CREDENCIAIS WI-FI (PLACEHOLDERS)
+// Substitua "SEU_SSID_AQUI" e "SUA_SENHA_AQUI" pelas credenciais reais.
+// Mantenha-as fora de controle de versão em projetos reais (usar por exemplo secrets ou .env).
+const char* STASSID = "SEU_SSID_AQUI"; // <-- Edite: SSID da rede 2.4GHz
+const char* STAPSK = "SUA_SENHA_AQUI"; // <-- Edite: Senha da rede
 
 // Endereço do Backend Python (IP do seu computador, porta 5000)
 // Exemplo: "http://192.168.1.15:5000/api/dados"
-String serverName = "http://10.0.0.103:5000/leituras"; 
+// Endpoint da API Flask. Substitua SEU_IP_LOCAL pelo IP da máquina onde roda a API.
+// Ex: "http://192.168.0.15:5000/leituras"
+String serverName = "http://SEU_IP_LOCAL:5000/leituras"; 
 
 // ------------------------------------------------------------------
 // PINAGEM DA MATRIZ - VERIFIQUE ESTES PINOS!
@@ -56,7 +62,10 @@ int telaAtual = 0;
 bool novosDadosParaEnvio = false; // Flag para saber se temos dados novos
 
 // MAC do ESP32 Chão de Fábrica (origem)
-uint8_t factoryMAC[6] = { 0x98, 0x88, 0xE0, 0x04, 0x38, 0xBC }; // <--- Verifique se este MAC está correto
+// MAC do ESP32 emissor (Chao-de-Fabrica). Use formato hexadecimal dos 6 bytes.
+// Para descobrir, carregue um sketch simples e use: Serial.println(WiFi.macAddress());
+// PLACEHOLDER (todos 0xFF) - substitua pelos bytes reais do emissor.
+uint8_t factoryMAC[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }; 
 
 // Buffer para a mensagem atual (necessário para o loop não-bloqueante)
 char currentMessage[30] = ""; // Inicializado vazio
@@ -138,6 +147,19 @@ void setup() {
     // 1. Conexão Wi-Fi (Station Mode)
     WiFi.mode(WIFI_AP_STA); // Mantido o modo Misto
     WiFi.begin(STASSID, STAPSK);
+
+    // Avisos se placeholders não foram trocados
+    if (String(STASSID) == "SEU_SSID_AQUI" || String(STAPSK) == "SUA_SENHA_AQUI") {
+        Serial.println("[AVISO] Configure STASSID/STAPSK antes de usar o projeto.");
+    }
+    if (serverName.indexOf("SEU_IP_LOCAL") >= 0) {
+        Serial.println("[AVISO] Substitua SEU_IP_LOCAL pelo IP real da API Flask.");
+    }
+    bool macPlaceholder = true;
+    for (int i = 0; i < 6; i++) { if (factoryMAC[i] != 0xFF) { macPlaceholder = false; break; } }
+    if (macPlaceholder) {
+        Serial.println("[AVISO] Substitua factoryMAC[] pelos bytes reais do emissor (Chao-de-Fabrica).");
+    }
 
     Serial.print("Conectando ao WiFi");
     unsigned long startWifi = millis();
